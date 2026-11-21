@@ -191,6 +191,10 @@
   margin-left: auto;
 }
 
+.jd-image-input {
+  display: none;
+}
+
 .jd-viewport {
   width: 100%;
   height: min(75vh, 900px);

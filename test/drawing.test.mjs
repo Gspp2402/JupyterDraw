@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { A4_HEIGHT, drawStroke, eraseStrokes, getContentBounds, getExportLayout, getPointerPressure, normalizeDrawing } from '../lib/drawing.mjs';
+import { A4_HEIGHT, A4_WIDTH, drawStroke, eraseStrokes, getContentBounds, getExportLayout, getPointerPressure, normalizeDrawing } from '../lib/drawing.mjs';
 import * as drawing from '../lib/drawing.mjs';
 
 test('writes the image beside the notebook and propagates save errors', async () => {
@@ -24,9 +24,17 @@ test('recognizes drawing history shortcuts without intercepting text editing', (
 
 test('recognizes copy and paste shortcuts without intercepting text editing', () => {
   assert.equal(drawing.getClipboardShortcut({ key: 'c', ctrlKey: true }), 'copy');
+  assert.equal(drawing.getClipboardShortcut({ key: 'x', ctrlKey: true }), 'cut');
   assert.equal(drawing.getClipboardShortcut({ key: 'V', metaKey: true }), 'paste');
   assert.equal(drawing.getClipboardShortcut({ key: 'v', ctrlKey: true, target: { tagName: 'TEXTAREA' } }), null);
   assert.equal(drawing.getClipboardShortcut({ key: 'c', ctrlKey: true, altKey: true }), null);
+});
+
+test('recognizes selection and mirror shortcuts only outside text controls', () => {
+  assert.equal(drawing.getSelectionShortcut({ key: 'a', ctrlKey: true }), 'select-all');
+  assert.equal(drawing.getSelectionShortcut({ key: 'H', metaKey: true, shiftKey: true }), 'mirror-horizontal');
+  assert.equal(drawing.getSelectionShortcut({ key: 'V', ctrlKey: true, shiftKey: true }), 'mirror-vertical');
+  assert.equal(drawing.getSelectionShortcut({ key: 'a', ctrlKey: true, target: { isContentEditable: true } }), null);
 });
 
 test('zoom keeps the document point under the cursor fixed', () => {
@@ -248,6 +256,31 @@ test('draws filled shapes and highlighter strokes with their opacity', () => {
   assert.equal(marker.globalAlpha, 1);
 });
 
+test('draws embedded images with independent alpha and compositing state', () => {
+  let drawn;
+  const canvas = {
+    globalCompositeOperation: 'destination-out',
+    globalAlpha: 0.35,
+    save() {},
+    restore() {},
+    translate() {},
+    rotate() {},
+    scale() {},
+    drawImage() {
+      drawn = [this.globalCompositeOperation, this.globalAlpha];
+    }
+  };
+  drawStroke(canvas, {
+    tool: 'image',
+    x: 10,
+    y: 20,
+    width: 100,
+    height: 50,
+    image: { complete: true, naturalWidth: 100, naturalHeight: 50 }
+  });
+  assert.deepEqual(drawn, ['source-over', 1]);
+});
+
 test('fills a highlighter shape once without a darker inner border', () => {
   const canvas = context();
   drawStroke(canvas, { tool: 'pen', shape: true, highlighter: true, fill: true, opacity: 0.35, color: '#f9a825', points: [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]] });
@@ -292,6 +325,21 @@ test('content bounds include each stroke width and point pressure', () => {
     { tool: 'pen', width: 10, points: [{ x: 20, y: 30, pressure: 0.5 }, { x: 40, y: 50, pressure: 1 }] }
   ]);
   assert.deepEqual(bounds, { left: 17.5, top: 27.5, right: 45, bottom: 55 });
+});
+
+test('uses logical coordinates that remain stable across zoom levels', () => {
+  const rect = { left: 100, top: 50 };
+  assert.deepEqual(drawing.toDocumentPoint(350, 225, rect, 0.5), { x: 500, y: 350 });
+  assert.deepEqual(drawing.toDocumentPoint(1100, 750, rect, 2), { x: 500, y: 350 });
+  assert.deepEqual(drawing.toDocumentPoint(1100, 750, rect, 4), { x: 250, y: 175 });
+});
+
+test('does not expand the stage while transforming a selection', () => {
+  assert.equal(drawing.shouldExpandStage('pen'), true);
+  assert.equal(drawing.shouldExpandStage('spline'), true);
+  assert.equal(drawing.shouldExpandStage('move'), false);
+  assert.equal(drawing.shouldExpandStage('resize'), false);
+  assert.equal(drawing.shouldExpandStage('rotate'), false);
 });
 
 test('smooths pen segments and varies width with sampled pressure', () => {
@@ -344,4 +392,113 @@ test('keeps version two vector strokes unchanged', () => {
     strokes: [{ tool: 'pen', width: 4, color: '#123456', points: [{ x: 2, y: 3, pressure: 0.4, time: 12 }] }]
   };
   assert.deepEqual(normalizeDrawing(saved), saved);
+});
+
+test('normalizes embedded images without rebuilding their data', () => {
+  const image = {
+    tool: 'image',
+    name: 'photo.png',
+    mime: 'image/png',
+    data: 'iVBORw0KGgo=',
+    x: 10,
+    y: 20,
+    width: 200,
+    height: 100
+  };
+  const normalized = normalizeDrawing({ version: 2, width: A4_WIDTH, strokes: [image] });
+  assert.deepEqual(normalized.strokes, [image]);
+  assert.equal(drawing.compactStrokes(normalized.strokes)[0].data, image.data);
+  assert.deepEqual(getContentBounds([image]), { left: 10, top: 20, right: 210, bottom: 120 });
+});
+
+test('selects and duplicates embedded images as drawing objects', () => {
+  const image = {
+    tool: 'image',
+    mime: 'image/jpeg',
+    data: '/9j/4AAQSkZJRg==',
+    x: 10,
+    y: 20,
+    width: 100,
+    height: 80
+  };
+  const region = [{ x: 30, y: 0 }, { x: 50, y: 0 }, { x: 50, y: 130 }, { x: 30, y: 130 }];
+  assert.deepEqual(drawing.selectStrokes([image], region), [0]);
+  const copied = drawing.duplicateSelectedStrokes([image], [0], { dx: 16, dy: 8 });
+  assert.deepEqual([copied[0].x, copied[0].y], [26, 28]);
+  assert.equal(image.x, 10);
+});
+
+test('mirrors selected vector strokes and images on either axis without negative sizes', () => {
+  const objects = [
+    { tool: 'pen', width: 4, points: [{ x: 10, y: 20 }] },
+    { tool: 'image', mime: 'image/png', data: 'iVBORw0KGgo=', x: 20, y: 30, width: 40, height: 20 }
+  ];
+  const mirroredX = drawing.transformStrokes(objects, [0, 1], { x: 50, y: 40, scaleX: -1 });
+  assert.equal(mirroredX[0].points[0].x, 90);
+  assert.equal(mirroredX[0].width, 4);
+  assert.deepEqual([mirroredX[1].x, mirroredX[1].width], [40, 40]);
+  const mirroredY = drawing.transformStrokes(objects, [0, 1], { x: 50, y: 40, scaleY: -1 });
+  assert.equal(mirroredY[0].points[0].y, 60);
+  assert.deepEqual([mirroredY[1].y, mirroredY[1].height], [30, 20]);
+});
+
+test('persists copied objects across editors and falls back to memory on storage errors', () => {
+  const values = new Map();
+  const storage = {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value)
+  };
+  const objects = [{ tool: 'pen', width: 3, points: [{ x: 1, y: 2 }] }];
+  drawing.writeClipboard(storage, objects);
+  assert.deepEqual(drawing.readClipboard(storage), objects);
+  const denied = {
+    getItem: () => { throw new Error('denied'); },
+    setItem: () => { throw new Error('denied'); }
+  };
+  drawing.writeClipboard(denied, objects);
+  assert.deepEqual(drawing.readClipboard(denied), objects);
+});
+
+test('prefers the newest in-memory clipboard after a storage quota failure', () => {
+  const oldObjects = [{ tool: 'pen', points: [{ x: 1, y: 2 }] }];
+  const newObjects = [{ tool: 'pen', points: [{ x: 8, y: 9 }] }];
+  let stored = JSON.stringify(oldObjects);
+  const storage = {
+    getItem: () => stored,
+    setItem: () => { throw new Error('quota'); }
+  };
+  assert.equal(drawing.writeClipboard(storage, newObjects), false);
+  assert.deepEqual(drawing.readClipboard(storage), newObjects);
+});
+
+test('ignores malformed clipboard storage instead of returning unusable objects', () => {
+  const values = new Map([['jupyter-draw:clipboard', JSON.stringify([{ tool: 'image', mime: 'text/html', data: 'PHNjcmlwdD4=' }])]]);
+  const storage = {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value)
+  };
+  assert.equal(drawing.readClipboard(storage).some(stroke => stroke.mime === 'text/html'), false);
+});
+
+test('imports only supported embedded image MIME types', () => {
+  assert.equal(drawing.isSupportedImage('image/png', 'iVBORw0KGgo='), true);
+  assert.equal(drawing.isSupportedImage('image/jpeg', '/9j/4AAQSkZJRg=='), true);
+  assert.equal(drawing.isSupportedImage('image/webp', 'UklGRhgAAABXRUJQ'), true);
+  assert.equal(drawing.isSupportedImage('image/svg+xml', 'PHN2Zz4='), false);
+  assert.equal(drawing.isSupportedImage('image/png', 'AAAA'), false);
+  assert.equal(drawing.isSupportedImage('image/png', ''), false);
+});
+
+test('publishes the notebook preview reference before asynchronous preview saving', async () => {
+  const events = [];
+  await drawing.publishThenSaveDrawing(
+    () => events.push('publish'),
+    async () => events.push('save')
+  );
+  assert.deepEqual(events, ['publish', 'save']);
+  await assert.rejects(drawing.publishThenSaveDrawing(
+    () => events.push('publish-before-failure'),
+    async () => { throw new Error('save failed'); }
+  ), /save failed/);
+  assert.equal(events.includes('publish-before-failure'), true);
 });

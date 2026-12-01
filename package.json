@@ -4,7 +4,11 @@
   "description": "Celle di disegno per JupyterLab e Notebook",
   "main": "lib/index.js",
   "style": "style/index.css",
-  "files": ["lib/**/*", "style/**/*"],
+  "files": [
+    "lib/**/*",
+    "style/**/*",
+    "LICENSES/**/*"
+  ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "build": "jupyter labextension build .",
@@ -18,7 +22,8 @@
     "@lumino/widgets": "^2.7.2"
   },
   "devDependencies": {
-    "@jupyterlab/builder": "^4.5.11"
+    "@jupyterlab/builder": "^4.5.11",
+    "playwright": "^1.65.1"
   },
   "jupyterlab": {
     "extension": true,

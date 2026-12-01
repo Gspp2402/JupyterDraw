@@ -43,7 +43,11 @@
   padding: 3px;
 }
 
-.jd-icon-button svg,
+.jd-icon-button svg {
+  width: 24px;
+  height: 24px;
+}
+
 .jd-menu summary svg {
   width: 20px;
   height: 20px;
@@ -146,6 +150,18 @@
   background: var(--jp-layout-color2);
 }
 
+.jd-menu-icon {
+  display: inline-flex;
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.jd-menu-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
 .jd-menu-indicator {
   width: 14px;
   height: 14px;
@@ -237,8 +253,8 @@
 
 .jd-selection-handle {
   position: absolute;
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
   padding: 0;
   border: 1px solid #176aaf;
   background: #fff;
@@ -246,10 +262,36 @@
 }
 
 .jd-selection-resize {
-  right: -6px;
-  bottom: -6px;
-  cursor: nwse-resize;
+  z-index: 1;
+  transform: translate(-50%, -50%);
 }
+
+.jd-selection-nw,
+.jd-selection-ne,
+.jd-selection-se,
+.jd-selection-sw { z-index: 2; }
+.jd-selection-nw { left: 0; top: 0; cursor: nwse-resize; }
+.jd-selection-n { left: 50%; top: 0; cursor: ns-resize; }
+.jd-selection-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.jd-selection-e { left: 100%; top: 50%; cursor: ew-resize; }
+.jd-selection-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.jd-selection-s { left: 50%; top: 100%; cursor: ns-resize; }
+.jd-selection-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.jd-selection-w { left: 0; top: 50%; cursor: ew-resize; }
+
+.jd-selection-perspective {
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  background: repeating-linear-gradient(to right, #e33 0 1px, transparent 1px 3px) center / 100% 1px no-repeat, repeating-linear-gradient(to bottom, #e33 0 1px, transparent 1px 3px) center / 1px 100% no-repeat;
+  transform: translate(-50%, -50%);
+}
+
+.jd-selection-perspective-nw { left: -22px; top: -22px; cursor: move; }
+.jd-selection-perspective-ne { left: calc(100% + 22px); top: -22px; cursor: move; }
+.jd-selection-perspective-se { left: calc(100% + 22px); top: calc(100% + 22px); cursor: move; }
+.jd-selection-perspective-sw { left: -22px; top: calc(100% + 22px); cursor: move; }
 
 .jd-selection-rotate {
   left: 50%;

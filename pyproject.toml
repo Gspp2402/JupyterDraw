@@ -10,7 +10,8 @@ requires-python = ">=3.9"
 dependencies = ["jupyterlab>=4.6.4,<5"]
 
 [tool.hatch.build.targets.wheel]
-only-include = ["jupyter_draw"]
+only-include = ["jupyter_draw", "LICENSES"]
 
 [tool.hatch.build.targets.wheel.shared-data]
 "jupyter_draw/labextension" = "share/jupyter/labextensions/jupyter-draw"
+"LICENSES/LUCIDE-ISC.txt" = "share/jupyter/labextensions/jupyter-draw/LICENSES/LUCIDE-ISC.txt"

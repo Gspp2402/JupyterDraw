@@ -49,18 +49,17 @@
 }
 
 .jd-menu summary svg {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
+}
+
+.jd-opacity summary svg {
+  width: 24px;
+  height: 24px;
 }
 
 .jd-highlighter {
   box-shadow: inset 0 -4px #f5d442;
-}
-
-.jd-fill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
 }
 
 .jd-widths {
@@ -135,6 +134,14 @@
   border: 1px solid var(--jp-border-color1);
   border-radius: 4px;
   box-shadow: 0 3px 8px #0004;
+}
+
+.jd-opacity .jd-menu-list {
+  min-width: 120px;
+}
+
+.jd-toolbar .jd-opacity input[type="range"] {
+  width: 112px;
 }
 
 .jd-toolbar .jd-menu-option {
@@ -279,24 +286,24 @@
 .jd-selection-sw { left: 0; top: 100%; cursor: nesw-resize; }
 .jd-selection-w { left: 0; top: 50%; cursor: ew-resize; }
 
-.jd-selection-perspective {
+.jd-selection-skew {
   z-index: 3;
-  width: 18px;
-  height: 18px;
-  border: 0;
-  background: repeating-linear-gradient(to right, #e33 0 1px, transparent 1px 3px) center / 100% 1px no-repeat, repeating-linear-gradient(to bottom, #e33 0 1px, transparent 1px 3px) center / 1px 100% no-repeat;
-  transform: translate(-50%, -50%);
+  width: 14px;
+  height: 14px;
+  border-color: #c62828;
+  cursor: move;
+  transform: translate(-50%, -50%) skewX(-20deg);
 }
 
-.jd-selection-perspective-nw { left: -22px; top: -22px; cursor: move; }
-.jd-selection-perspective-ne { left: calc(100% + 22px); top: -22px; cursor: move; }
-.jd-selection-perspective-se { left: calc(100% + 22px); top: calc(100% + 22px); cursor: move; }
-.jd-selection-perspective-sw { left: -22px; top: calc(100% + 22px); cursor: move; }
+.jd-selection-skew-n { left: 50%; top: -22px; }
+.jd-selection-skew-e { left: calc(100% + 22px); top: 50%; }
+.jd-selection-skew-s { left: 50%; top: calc(100% + 22px); }
+.jd-selection-skew-w { left: -22px; top: 50%; }
 
 .jd-selection-rotate {
-  left: 50%;
-  top: -20px;
-  transform: translateX(-50%);
+  left: calc(100% + 22px);
+  top: -22px;
+  transform: translate(-50%, -50%);
   border-radius: 50%;
   cursor: grab;
 }

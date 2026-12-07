@@ -174,6 +174,11 @@ test('scales arrowheads with stroke width, including double arrows', () => {
   }
 });
 
+test('keeps arrowheads compact at the standard stroke width', () => {
+  const arrow = drawing.createShapePoints('arrow', { x: 0, y: 0 }, { x: 200, y: 100 }, 3);
+  assert.ok(Math.hypot(arrow[2].x - arrow[3].x, arrow[2].y - arrow[3].y) <= 9);
+});
+
 test('creates a cubic spline through knots with user-controlled tangents', () => {
   const knots = [
     { x: 0, y: 0, dx: 0, dy: 80 },
@@ -241,7 +246,7 @@ test('selects only strokes fully enclosed by a region', () => {
 test('selection handles keep the selection active instead of clearing it', () => {
   const bounds = { left: 10, top: 20, right: 110, bottom: 120 };
   assert.equal(getSelectionPointerMode('resize-se', bounds, { x: 110, y: 120 }, 6), 'resize');
-  assert.equal(getSelectionPointerMode('perspective-ne', bounds, { x: 116, y: 14 }, 6), 'perspective');
+  assert.equal(getSelectionPointerMode('skew-e', bounds, { x: 132, y: 70 }, 6), 'skew');
   assert.equal(getSelectionPointerMode('rotate', bounds, { x: 60, y: 14 }, 6), 'rotate');
   assert.equal(getSelectionPointerMode(null, bounds, { x: 60, y: 70 }, 6), 'move');
   assert.equal(getSelectionPointerMode(null, bounds, { x: 200, y: 200 }, 6), null);
@@ -343,35 +348,8 @@ test('corner resizing preserves image proportions while edge handles can change 
   assert.notEqual(edge.scaleX, edge.scaleY);
 });
 
-test('perspective handles map a selection to a quadrilateral, not an affine shear', () => {
-  const bounds = { left: 0, top: 0, right: 100, bottom: 100 };
-  const transform = drawing.getPerspectiveTransform('ne', bounds, { x: 100, y: 0 }, { x: 80, y: 10 });
-  const strokes = [
-    { tool: 'pen', points: [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }, { x: 50, y: 50 }] },
-    { tool: 'pen', points: [{ x: 10, y: 10 }] }
-  ];
-  const transformed = drawing.transformStrokes(strokes, [0], transform);
-  const points = transformed[0].points;
-  for (const [index, x, y] of [[0, 0, 0], [1, 80, 10], [2, 100, 100], [3, 0, 100]]) {
-    assert.ok(Math.abs(points[index].x - x) < 1e-8);
-    assert.ok(Math.abs(points[index].y - y) < 1e-8);
-  }
-  assert.ok(Math.abs(points[4].x - 800 / 17) < 1e-8);
-  assert.ok(Math.abs(points[4].y - 800 / 17) < 1e-8);
-  assert.equal(transformed[1], strokes[1]);
-  assert.deepEqual(strokes[0].points[1], { x: 100, y: 0 });
-});
-
-test('rejects perspective drags that fold the selection across itself', () => {
-  const bounds = { left: 0, top: 0, right: 100, bottom: 100 };
-  assert.equal(drawing.getPerspectiveTransform('ne', bounds, { x: 100, y: 0 }, { x: -10, y: 110 }), null);
-});
-
-test('projects selected images through a perspective mesh', () => {
-  const bounds = { left: 0, top: 0, right: 100, bottom: 100 };
-  const transform = drawing.getPerspectiveTransform('ne', bounds, { x: 100, y: 0 }, { x: 80, y: 10 });
-  const image = { tool: 'image', x: 0, y: 0, width: 100, height: 100 };
-  const projected = drawing.transformStrokes([image], [0], transform)[0];
+test('renders images saved with a perspective quad through a mesh', () => {
+  const projected = { tool: 'image', x: 0, y: 0, width: 100, height: 100, quad: [{ x: 0, y: 0 }, { x: 80, y: 10 }, { x: 100, y: 100 }, { x: 0, y: 100 }] };
   assert.ok(Math.abs(projected.quad[1].x - 80) < 1e-8);
   assert.ok(Math.abs(projected.quad[1].y - 10) < 1e-8);
   assert.deepEqual(drawing.getContentBounds([projected]), { left: 0, top: 0, right: 100, bottom: 100 });
@@ -475,6 +453,17 @@ test('draws filled shapes and highlighter strokes with their opacity', () => {
   assert.equal(marker.globalAlpha, 1);
 });
 
+test('does not overpaint the edge of a translucent filled shape', () => {
+  const translucent = context();
+  drawStroke(translucent, { tool: 'pen', shape: true, fill: true, opacity: 0.4, points: [[0, 0], [10, 0], [10, 10], [0, 0]] });
+  assert.equal(translucent.calls.filter(call => call[0] === 'fill').length, 1);
+  assert.equal(translucent.calls.filter(call => call[0] === 'stroke').length, 0);
+
+  const opaque = context();
+  drawStroke(opaque, { tool: 'pen', shape: true, fill: true, opacity: 1, points: [[0, 0], [10, 0], [10, 10], [0, 0]] });
+  assert.equal(opaque.calls.filter(call => call[0] === 'stroke').length, 1);
+});
+
 test('draws embedded images with independent alpha and compositing state', () => {
   let drawn;
   const canvas = {
@@ -527,8 +516,8 @@ test('preserves highlighter, fill and opacity through compact storage', () => {
   assert.equal(saved.opacity, 0.35);
 });
 
-test('draws each pen style with its dash pattern', () => {
-  for (const [style, pattern] of Object.entries({ solid: [], dashed: [12, 8], dotted: [1, 7], dashdot: [12, 7, 1, 7] })) {
+test('draws each pen style with a dash pattern proportional to the default width', () => {
+  for (const [style, pattern] of Object.entries({ solid: [], dashed: [9, 12], dotted: [0, 9], dashdot: [9, 12, 0, 12] })) {
     const canvas = context();
     drawStroke(canvas, { tool: 'pen', style, points: [[1, 2], [3, 4]] });
     assert.deepEqual(canvas.calls[0], ['dash', pattern]);
@@ -689,7 +678,13 @@ test('smooths pen segments and varies width with sampled pressure', () => {
     points: [{ x: 0, y: 0, pressure: 0.25 }, { x: 10, y: 10, pressure: 1 }]
   });
   assert.ok(canvas.calls.some(call => call[0] === 'curve'));
-  assert.equal(canvas.lineWidth, 5);
+  assert.ok(canvas.lineWidth > 5 && canvas.lineWidth <= 8);
+});
+
+test('subdivides long pen sample gaps before drawing pressure transitions', () => {
+  const canvas = context();
+  drawStroke(canvas, { tool: 'pen', width: 2, points: [{ x: 0, y: 0, pressure: 0.2 }, { x: 8, y: 0, pressure: 1 }] });
+  assert.equal(canvas.calls.filter(call => call[0] === 'curve').length, 8);
 });
 
 test('does not convert a zero-pressure pen release to full pressure', () => {

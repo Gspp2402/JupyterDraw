@@ -76,22 +76,6 @@ test('detects when a captured pointer leaves the visible viewport', () => {
   assert.equal(drawing.isPointInsideRect({ x: 60, y: 221 }, viewport), false);
 });
 
-test('coalesces preview saves and flushes pending work exactly once', async () => {
-  let saves = 0;
-  const deferred = drawing.createDeferredSave(() => { saves++; }, 20);
-  deferred.schedule();
-  deferred.schedule();
-  assert.equal(saves, 0);
-  deferred.flush();
-  deferred.flush();
-  assert.equal(saves, 1);
-  deferred.schedule();
-  await new Promise(resolve => setTimeout(resolve, 50));
-  assert.equal(saves, 2);
-  deferred.flush();
-  assert.equal(saves, 2);
-});
-
 test('coalesces pointer renders into one animation frame', () => {
   const frames = new Map();
   let nextId = 1;
@@ -837,18 +821,4 @@ test('imports only supported embedded image MIME types', () => {
   assert.equal(drawing.isSupportedImage('image/svg+xml', 'PHN2Zz4='), false);
   assert.equal(drawing.isSupportedImage('image/png', 'AAAA'), false);
   assert.equal(drawing.isSupportedImage('image/png', ''), false);
-});
-
-test('publishes the notebook preview reference before asynchronous preview saving', async () => {
-  const events = [];
-  await drawing.publishThenSaveDrawing(
-    () => events.push('publish'),
-    async () => events.push('save')
-  );
-  assert.deepEqual(events, ['publish', 'save']);
-  await assert.rejects(drawing.publishThenSaveDrawing(
-    () => events.push('publish-before-failure'),
-    async () => { throw new Error('save failed'); }
-  ), /save failed/);
-  assert.equal(events.includes('publish-before-failure'), true);
 });

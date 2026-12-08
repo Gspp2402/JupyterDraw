@@ -52,6 +52,45 @@ npm --prefix "/cartella/estensione" run clean-images -- "/percorso/alla/cartella
 
 L'evidenziatore usa il colore e lo spessore selezionati con opacità iniziale al 35%. Il controllo «Opacità» regola la trasparenza dei nuovi tratti o di quelli selezionati; «Riempi» riempie l'area delimitata da tratti e forme, anche nella selezione.
 
+## Evidenziare il testo nelle celle Markdown
+
+Nelle celle Markdown si evidenzia con il tag `<mark>` e una delle quattro classi:
+
+| Classe | Colore | Uso |
+|---|---|---|
+| `titolo` | rosso | titoli |
+| `formula` | azzurro | formule |
+| `concetto` | giallo | concetti |
+| `chiave` | arancione | parole chiave |
+
+```markdown
+# <mark class="titolo">1.2 Stimatore di massima verosimiglianza</mark>
+
+Lo stimatore è <mark class="concetto">non distorto</mark>: si parla di <mark class="chiave">efficienza</mark>.
+La varianza vale <mark class="formula">$\sigma^2/N$</mark>.
+
+<mark class="formula">$$\hat\theta = \arg\max_\theta p(x \mid \theta)$$</mark>
+```
+
+Le formule dentro `<mark>` restano formule; una formula su riga propria (`$$…$$`) viene
+evidenziata per tutto il blocco. I colori si adattano al tema chiaro e a quello scuro. Senza
+l'estensione installata (per esempio su GitHub) le evidenziazioni compaiono gialle.
+
+### Scorciatoie
+
+Il comando `jupyter-draw:highlight` (argomento `classe`) avvolge la selezione della cella
+Markdown in modifica; ripeterlo con lo stesso colore toglie l'evidenziazione, con un altro la
+cambia. I tasti si assegnano in Settings → Settings Editor → Keyboard Shortcuts (JSON):
+
+```json
+{ "command": "jupyter-draw:highlight", "keys": ["Alt R"], "selector": ".jp-Notebook", "args": { "classe": "titolo" } },
+{ "command": "jupyter-draw:highlight", "keys": ["Alt B"], "selector": ".jp-Notebook", "args": { "classe": "formula" } },
+{ "command": "jupyter-draw:highlight", "keys": ["Alt G"], "selector": ".jp-Notebook", "args": { "classe": "concetto" } },
+{ "command": "jupyter-draw:highlight", "keys": ["Alt O"], "selector": ".jp-Notebook", "args": { "classe": "chiave" } }
+```
+
+`Alt A` non va usato: CodeMirror lo usa per il commento a blocchi.
+
 ## Test
 
 ```bash

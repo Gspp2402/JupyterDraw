@@ -322,3 +322,43 @@
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
+/* Evidenziatori per le celle Markdown: <mark class="titolo|formula|concetto|chiave">.
+   Colori semitrasparenti con il testo del tema, così restano leggibili sia nel tema chiaro sia
+   in quello scuro (dove sono più intensi). Senza l'estensione (es. su GitHub) restano
+   evidenziazioni gialle normali. */
+.jp-RenderedMarkdown {
+  --jd-mark-titolo: rgba(229, 57, 53, 0.30);
+  --jd-mark-formula: rgba(3, 169, 244, 0.25);
+  --jd-mark-concetto: rgba(255, 235, 59, 0.55);
+  --jd-mark-chiave: rgba(255, 152, 0, 0.40);
+}
+
+body[data-jp-theme-light='false'] .jp-RenderedMarkdown {
+  --jd-mark-titolo: rgba(229, 57, 53, 0.50);
+  --jd-mark-formula: rgba(3, 169, 244, 0.40);
+  --jd-mark-concetto: rgba(255, 235, 59, 0.42);
+  --jd-mark-chiave: rgba(255, 152, 0, 0.55);
+}
+
+.jp-RenderedMarkdown :is(mark, div).titolo,
+.jp-RenderedMarkdown :is(mark, div).formula,
+.jp-RenderedMarkdown :is(mark, div).concetto,
+.jp-RenderedMarkdown :is(mark, div).chiave {
+  padding: 0 0.15em;
+  border-radius: 0.2em;
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.jp-RenderedMarkdown :is(mark, div).titolo { background-color: var(--jd-mark-titolo); }
+.jp-RenderedMarkdown :is(mark, div).formula { background-color: var(--jd-mark-formula); }
+.jp-RenderedMarkdown :is(mark, div).concetto { background-color: var(--jd-mark-concetto); }
+.jp-RenderedMarkdown :is(mark, div).chiave { background-color: var(--jd-mark-chiave); }
+
+/* Formula su riga propria ($$…$$) o blocco <div>: l'evidenziazione occupa tutto il blocco. */
+.jp-RenderedMarkdown mark:has(mjx-container[display='true']),
+.jp-RenderedMarkdown div:is(.titolo, .formula, .concetto, .chiave) {
+  display: block;
+  padding: 0.1em 0.3em;
+}

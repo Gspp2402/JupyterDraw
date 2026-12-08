@@ -6,6 +6,8 @@ L'utente scrive in italiano: rispondi in italiano.
 ## Struttura
 - `lib/drawing.mjs`: logica pura (geometria, rendering su canvas, trasformazioni). Tutto ciò che si
   può testare va qui, come funzione esportata.
+- `lib/highlight.mjs`: evidenziatori delle celle Markdown (`toggleHighlight`, classi
+  `titolo|formula|concetto|chiave` di `<mark>`); colori in `style/index.css`.
 - `lib/index.js`: plugin JupyterLab, DOM, eventi del puntatore, tile del canvas. Non ha test.
 - `style/index.css`: stili, maniglie della selezione, griglia (`--jd-grid-size`).
 - `test/*.test.mjs`: test con `node --test`, mock del contesto canvas che registra le chiamate.
@@ -64,6 +66,13 @@ toccare il conda. Per installare solo nell'ambiente di test:
   resta visibile il file vecchio.
 - Il riquadro di selezione ha un lato minimo sullo schermo (`getSelectionFrame`); il riquadro
   disegnato e l'area di "sposta" devono usare la stessa funzione.
+- Evidenziatori: comando `jupyter-draw:highlight` con `{ classe }`. I tasti (Alt R/B/G/O) non
+  sono nel plugin ma nelle impostazioni dell'utente; il suo elenco di scorciatoie è in
+  `~/Documenti/Jupyter/shortcutJupyter.ipynb`, da aggiornare se cambiano. `Alt A` è preso da
+  CodeMirror (commento a blocchi). Il sanificatore di JupyterLab tiene `class` su `<mark>` ma
+  toglie gli attributi `data-*`.
+- Per provare le scorciatoie senza toccare `~/.jupyter` (condivisa dai due ambienti): avvia il
+  JupyterLab di prova con `JUPYTERLAB_SETTINGS_DIR` e `JUPYTERLAB_WORKSPACES_DIR` nella scratchpad.
 
 ## Git
 - Remote HTTPS su GitHub; il push richiede le credenziali dell'utente (token): lancialo nel

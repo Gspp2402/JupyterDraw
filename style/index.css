@@ -137,7 +137,21 @@
 }
 
 .jd-opacity .jd-menu-list {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   min-width: 120px;
+}
+
+.jd-toolbar .jd-opacity .jd-opacity-value {
+  width: 3.5em;
+  padding: 2px 4px;
+  text-align: right;
+  font: inherit;
+  color: var(--jp-ui-font-color1);
+  background: var(--jp-input-background, var(--jp-layout-color1));
+  border: 1px solid var(--jp-border-color1);
+  border-radius: 3px;
 }
 
 .jd-toolbar .jd-opacity input[type="range"] {

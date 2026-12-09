@@ -129,13 +129,19 @@ test('reuses packed immutable strokes and repacks changed strokes', () => {
   assert.equal(changed.color, '#ff0000');
 });
 
-test('restores five valid favorite colors and falls back safely on invalid data', () => {
+test('restores six valid favorite colors and falls back safely on invalid data', () => {
   const defaults = drawing.parseFavoriteColors(null);
-  assert.equal(defaults.length, 5);
+  assert.equal(defaults.length, 6);
   assert.deepEqual(drawing.parseFavoriteColors('{broken'), defaults);
   assert.deepEqual(drawing.parseFavoriteColors(JSON.stringify(['#123456', 'invalid', '#abcdef'])), [
-    '#123456', defaults[1], '#abcdef', defaults[3], defaults[4]
+    '#123456', defaults[1], '#abcdef', defaults[3], defaults[4], defaults[5]
   ]);
+});
+
+test('i cinque preferiti salvati prima del sesto slot restano, il sesto prende il predefinito', () => {
+  const defaults = drawing.parseFavoriteColors(null);
+  const saved = ['#111111', '#222222', '#333333', '#444444', '#555555'];
+  assert.deepEqual(drawing.parseFavoriteColors(JSON.stringify(saved)), [...saved, defaults[5]]);
 });
 
 test('creates a closed rectangle and an arrow with a separate arrowhead', () => {

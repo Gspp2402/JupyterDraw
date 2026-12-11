@@ -12,8 +12,8 @@ function apply(text, cls) {
   return result.source.slice(0, result.start) + '[' + result.source.slice(result.start, result.end) + ']' + result.source.slice(result.end);
 }
 
-test('le classi sono le quattro dei colori', () => {
-  assert.deepEqual(HIGHLIGHT_CLASSES, ['titolo', 'formula', 'concetto', 'chiave']);
+test('le classi sono le cinque dei colori', () => {
+  assert.deepEqual(HIGHLIGHT_CLASSES, ['titolo', 'formula', 'concetto', 'secondario', 'chiave']);
 });
 
 test('avvolge la selezione e la lascia selezionata', () => {
@@ -57,6 +57,11 @@ test('un blocco $$ su più righe viene avvolto per intero, senza spezzare la for
     apply('[$$\n\\begin{align*}\nx &= 1\n\\end{align*}\n$$]', 'formula'),
     '<mark class="formula">[$$\n\\begin{align*}\nx &= 1\n\\end{align*}\n$$]</mark>'
   );
+});
+
+test('un concetto si può declassare a secondario e il verde si toglie ripetendolo', () => {
+  assert.equal(apply('x <mark class="concetto">[testo]</mark> y', 'secondario'), 'x <mark class="secondario">[testo]</mark> y');
+  assert.equal(apply('x <mark class="secondario">[testo]</mark> y', 'secondario'), 'x [testo] y');
 });
 
 test('una classe sconosciuta non modifica nulla', () => {

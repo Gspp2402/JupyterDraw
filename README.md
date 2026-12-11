@@ -22,7 +22,7 @@ Se `npm run build` fallisce perché non riesce a scaricare `@jupyterlab/core-met
 
 Nel notebook, usa il pulsante con il simbolo più e la descrizione «Inserisci cella Draw». Il foglio ha larghezza A4 verticale (210 mm), si estende mentre scorri e mostra una griglia da 3 mm solo in modifica. Ctrl/Cmd + rotella ingrandisce intorno al cursore; puoi spostarti con scroll, touchpad o rotella centrale, e trascinare con il tasto centrale del mouse. Per terminare la modifica, premi «Fine».
 
-La toolbar include penna ed evidenziatore con gli stessi colori, spessori e stili, gomma standard, gomma tratto, sbiancamento e importazione di immagini PNG, JPEG o WebP. La gomma ha spessori propri (Sottile 6, Medio 12, Spesso 24 unità del foglio, cioè circa 1,6 / 3,2 / 6,4 mm), più grandi di quelli della penna per poter cancellare comodamente anche scrivendo a zoom 300–400%, ed è impostata di default su «cancella tratto». Gli stili tratteggiato, tratteggiato-puntinato e puntinato sono proporzionali allo spessore del tratto. Per modificare un colore preferito, seleziona uno dei cinque slot, scegli un colore e premi il pulsante di salvataggio accanto agli slot. I preferiti rimangono nel browser. Il menu forme offre rettangolo, ellisse, frecce, linea retta (predefinita), coseno e spline. Per il coseno, clicca i due estremi opposti dell'ampiezza, poi un punto sulla perpendicolare al segmento per definire il periodo. Gli estremi, il centro e la guida del periodo restano visibili durante la costruzione; Esc la annulla. Per la spline, clicca per aggiungere nodi e trascina per impostare le tangenti; termina con doppio clic o Esc, oppure chiudila cliccando sul primo nodo. La selezione rettangolare prende solo oggetti interamente racchiusi. Puoi trascinarli, ridimensionarli dai lati o dagli angoli, ruotarli dalla maniglia esterna in alto a destra e inclinarli in un parallelogramma trascinando i rombi rossi fuori dal centro di ogni lato: il lato trascinato si sposta in blocco mentre quello opposto resta fermo, così una figura disegnata «di fronte» (es. nel piano xz) si porta su un altro piano (es. yz) allineandola agli assi disegnati a mano; due trascinamenti bastano per qualsiasi inclinazione; puoi specchiarli trascinando un handle oltre il lato opposto. Puoi anche cambiare colore, stile, spessore e opacità, oppure eliminarli con Canc. Le immagini importate sono selezionate subito e restano incorporate nei metadati del notebook.
+La toolbar include penna ed evidenziatore con gli stessi colori, spessori e stili, gomma standard, gomma tratto, sbiancamento e importazione di immagini PNG, JPEG o WebP. La gomma ha spessori propri (Sottile 6, Medio 12, Spesso 24 unità del foglio, cioè circa 1,6 / 3,2 / 6,4 mm), più grandi di quelli della penna per poter cancellare comodamente anche scrivendo a zoom 300–400%, ed è impostata di default su «cancella tratto». Gli stili tratteggiato, tratteggiato-puntinato e puntinato sono proporzionali allo spessore del tratto. Per modificare un colore preferito, seleziona uno dei sei slot, scegli un colore e premi il pulsante di salvataggio accanto agli slot. I preferiti rimangono nel browser. Il menu forme offre rettangolo, ellisse, frecce, linea retta (predefinita), coseno e spline. Per il coseno, clicca i due estremi opposti dell'ampiezza, poi un punto sulla perpendicolare al segmento per definire il periodo. Gli estremi, il centro e la guida del periodo restano visibili durante la costruzione; Esc la annulla. Per la spline, clicca per aggiungere nodi e trascina per impostare le tangenti; termina con doppio clic o Esc, oppure chiudila cliccando sul primo nodo. La selezione rettangolare prende solo oggetti interamente racchiusi. Puoi trascinarli, ridimensionarli dai lati o dagli angoli, ruotarli dalla maniglia esterna in alto a destra e inclinarli in un parallelogramma trascinando i rombi rossi fuori dal centro di ogni lato: il lato trascinato si sposta in blocco mentre quello opposto resta fermo, così una figura disegnata «di fronte» (es. nel piano xz) si porta su un altro piano (es. yz) allineandola agli assi disegnati a mano; due trascinamenti bastano per qualsiasi inclinazione; puoi specchiarli trascinando un handle oltre il lato opposto. Puoi anche cambiare colore, stile, spessore e opacità, oppure eliminarli con Canc. Le immagini importate sono selezionate subito e restano incorporate nei metadati del notebook.
 
 Le icone degli strumenti e delle forme usano gli SVG Lucide-light di Xournal++; copyright e licenza ISC sono riportati in [LICENSES/LUCIDE-ISC.txt](LICENSES/LUCIDE-ISC.txt).
 
@@ -54,13 +54,14 @@ L'evidenziatore usa il colore e lo spessore selezionati con opacità iniziale al
 
 ## Evidenziare il testo nelle celle Markdown
 
-Nelle celle Markdown si evidenzia con il tag `<mark>` e una delle quattro classi:
+Nelle celle Markdown si evidenzia con il tag `<mark>` e una delle cinque classi:
 
 | Classe | Colore | Uso |
 |---|---|---|
 | `titolo` | rosso | titoli |
 | `formula` | azzurro | formule |
 | `concetto` | giallo | concetti |
+| `secondario` | verde | concetti secondari |
 | `chiave` | arancione | parole chiave |
 
 ```markdown
@@ -86,6 +87,7 @@ cambia. I tasti si assegnano in Settings → Settings Editor → Keyboard Shortc
 { "command": "jupyter-draw:highlight", "keys": ["Alt R"], "selector": ".jp-Notebook", "args": { "classe": "titolo" } },
 { "command": "jupyter-draw:highlight", "keys": ["Alt B"], "selector": ".jp-Notebook", "args": { "classe": "formula" } },
 { "command": "jupyter-draw:highlight", "keys": ["Alt G"], "selector": ".jp-Notebook", "args": { "classe": "concetto" } },
+{ "command": "jupyter-draw:highlight", "keys": ["Alt V"], "selector": ".jp-Notebook", "args": { "classe": "secondario" } },
 { "command": "jupyter-draw:highlight", "keys": ["Alt O"], "selector": ".jp-Notebook", "args": { "classe": "chiave" } }
 ```
 
